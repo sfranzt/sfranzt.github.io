@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.bubbles.debug",
+      "sha256_cert_fingerprints": ["63:3D:B9:CE:E8:97:A7:0A:54:09:44:EA:D6:56:B6:C5:53:0C:76:A1:13:BB:C7:96:BB:97:69:75:B4:46:6F:54"]
+    }
+  }
+]

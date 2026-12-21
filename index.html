@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bubbles</title>
+<meta name="description" content="Jemand hat dir eine Bubble geschickt. Tippen zum Platzen lassen.">
+<meta property="og:title" content="Eine Bubble für dich">
+<meta property="og:description" content="Jemand hat dir eine Bubble aus dem Ozean geschickt. Tippen zum Platzen lassen.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#a8ecec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0A3C44; --sec: #2F5E66; --aqua: #85CED1; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Geist, system-ui, sans-serif; color: var(--ink);
+    background: linear-gradient(180deg, #c4edee 0%, #8fd6d8 45%, #3f9fb0 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 22px calc(32px + env(safe-area-inset-bottom)); text-align: center; overflow: hidden;
+  }
+  .rays { position: fixed; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(100deg, rgba(255,255,255,.0) 0 40px, rgba(255,255,255,.12) 40px 52px, rgba(255,255,255,0) 52px 110px);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 55%); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%); }
+  .brand { position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 22px; font-weight: 700; font-size: 22px; letter-spacing: -.02em; }
+  .bubble {
+    width: min(72vw, 300px); aspect-ratio: 1; border-radius: 50%; position: relative;
+    display: flex; align-items: center; justify-content: center; padding: 18%;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 14%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.08) 55%, rgba(255,255,255,.55) 70%, rgba(255,255,255,0) 72%),
+      conic-gradient(from 210deg, #ffd6e8, #d4f5ff, #e6ffd9, #fff2c9, #e8dcff, #ffd6e8);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.75), inset 0 -18px 40px rgba(19,124,176,.18), 0 24px 60px rgba(10,60,68,.22);
+    animation: float 6s ease-in-out infinite; cursor: pointer;
+  }
+  .bubble::after { content: ""; position: absolute; inset: 8%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,237,238,.85) 0%, rgba(196,237,238,.55) 60%, rgba(196,237,238,0) 72%); }
+  .bubble span { position: relative; z-index: 1; font-weight: 700; font-size: clamp(18px, 5.2vw, 24px); line-height: 1.2; overflow-wrap: anywhere; }
+  @keyframes float { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-12px) scale(1.015); } }
+  .bubble.pop { animation: pop .35s ease-out forwards; }
+  @keyframes pop { to { transform: scale(1.25); opacity: 0; } }
+  h1 { font-size: 26px; letter-spacing: -.02em; margin-top: 34px; }
+  p { color: var(--sec); font-size: 16px; line-height: 1.45; max-width: 330px; margin-top: 10px; }
+  .btn { display: inline-block; margin-top: 26px; padding: 16px 30px; border-radius: 999px; text-decoration: none;
+    background: var(--aqua); color: var(--ink); font-weight: 700; font-size: 17px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 10px 26px rgba(10,60,68,.18); }
+  .small { font-size: 14px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="rays"></div>
+<div class="brand">Bubbles</div>
+<div class="bubble" id="bubble" role="button" aria-label="In Bubbles öffnen"><span id="title">Eine Bubble für dich</span></div>
+<h1 id="head">Jemand hat dir eine Bubble geschickt</h1>
+<p id="sub">Was drin ist, siehst du erst, wenn du sie platzen lässt.</p>
+<a class="btn" id="open" href="#">In Bubbles öffnen</a>
+<p class="small" id="hint">Bubbles gibt es bald für Android und iPhone.</p>
+<script>
+(function () {
+  var m = location.pathname.match(/\/b\/([0-9a-fA-F-]{36})\/?$/);
+  var openBtn = document.getElementById('open');
+  if (!m && /^\/(index\.html)?$/.test(location.pathname)) {
+    document.getElementById('title').textContent = 'Bubbles';
+    document.getElementById('head').textContent = 'Ein Ozean voller Momente';
+    document.getElementById('sub').textContent = 'Kleine Geschichten in Seifenblasen. Sie steigen auf, du lässt sie platzen.';
+    openBtn.style.display = 'none';
+    return;
+  }
+  if (!m) {
+    document.getElementById('head').textContent = 'Hier ist gerade nichts';
+    document.getElementById('sub').textContent = 'Diese Seite gibt es nicht. Vielleicht ist der Link unvollständig.';
+    openBtn.style.display = 'none';
+    return;
+  }
+  var id = m[1].toLowerCase();
+  var appLink = 'bubbles://b/' + id;
+  var android = /Android/i.test(navigator.userAgent);
+  openBtn.href = android
+    ? 'intent://b/' + id + '#Intent;scheme=bubbles;package=app.bubbles.debug;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end'
+    : appLink;
+  document.getElementById('bubble').addEventListener('click', function () {
+    this.classList.add('pop');
+    var href = openBtn.href;
+    setTimeout(function () { location.href = href; }, 300);
+    var b = this;
+    setTimeout(function () { b.classList.remove('pop'); }, 1200);
+  });
+  fetch('https://mfnllijduzwdzqbiouwj.supabase.co/rest/v1/rpc/bubble_preview', {
+    method: 'POST',
+    headers: { 'apikey': 'sb_publishable_4DIBSrxRLBoklxoZjZKU7w_xZbkzSTt', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ bubble_id: id })
+  }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    var b = rows && rows[0];
+    if (!b) {
+      document.getElementById('title').textContent = 'Abgetaucht';
+      document.getElementById('head').textContent = 'Diese Bubble ist nicht mehr da';
+      document.getElementById('sub').textContent = 'Sie wurde gelöscht oder der Link stimmt nicht.';
+      openBtn.style.display = 'none';
+      return;
+    }
+    document.getElementById('title').textContent = b.title;
+    if (b.author_name) document.getElementById('head').textContent = b.author_name + ' hat dir eine Bubble geschickt';
+    document.title = b.title + ' · Bubbles';
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
